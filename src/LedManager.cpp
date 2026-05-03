@@ -88,3 +88,7 @@ void LedManager::updateLeds() {
   FastLED.show();
 }
 
+void LedManager::clear() {
+  FastLED.clear();
+}
+

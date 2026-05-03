@@ -12,6 +12,7 @@ public:
   uint8_t getBrightness();
   void setLedColor(uint8_t r, uint8_t g, uint8_t b, uint32_t x, uint32_t y);
   void updateLeds();
+  void clear();
 
 private:
   struct MatrixRowInfo {

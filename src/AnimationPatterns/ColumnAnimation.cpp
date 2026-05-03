@@ -3,11 +3,10 @@
 static int currentColumn = 0;
 
 void columnAnimationFunction(LedManager& ledManager) {
+  ledManager.clear();
+  int color = 255;
   for (int y = 0; y < LED_MATRIX_HEIGHT; y++) {
-    for (int x = 0; x < LED_MATRIX_WIDTH; x++) {
-      int color = (currentColumn == x) ? 255 : 0;
-      ledManager.setLedColor(color, color , color, x, y);
-    }
+    ledManager.setLedColor(color, color , color, currentColumn, y);
   }
 
   ledManager.updateLeds();

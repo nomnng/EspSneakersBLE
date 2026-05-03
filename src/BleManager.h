@@ -7,7 +7,7 @@
 
 class BleManager : public BLEServerCallbacks {
 public:
-  void begin();
+  void begin(int ledPatternCount = 0);
   void setBrightnessCallbacks(BLECharacteristicCallbacks* callbacks);
   void setLedPatternCallbacks(BLECharacteristicCallbacks* callbacks);
   void notifyBatteryStats(int voltage, int current, int charge);
@@ -22,12 +22,13 @@ private:
   BLECharacteristic* cBatteryCharge;
   BLECharacteristic* cBrightness;
   BLECharacteristic* cLedPattern;
+  BLECharacteristic* cTest;
 
   void onConnect(BLEServer* pServer) override;
   void onDisconnect(BLEServer* pServer) override;
   BLECharacteristic* createNotifyCharacteristic(const char* uuid);
   BLECharacteristic* createReadWriteCharacteristic(const char* uuid);
 
-  void initCharacteristics();
+  void initCharacteristics(int ledPatternCount = 0);
   void setValidRangeDescriptor(BLECharacteristic* characteristic, uint8_t size, uint32_t min, uint32_t max);
 };

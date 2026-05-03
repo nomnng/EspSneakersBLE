@@ -9,13 +9,13 @@ static constexpr const char* BATTERY_VOLTAGE_CHARACTERISTIC_UUID = "b7ce738e-4a4
 static constexpr const char* BATTERY_CURRENT_CHARACTERISTIC_UUID = "26f4f771-6e4b-4751-be3b-494c5e09d724";
 static constexpr const char* BATTERY_CHARGE_CHARACTERISTIC_UUID = "fdb4779e-cde9-4a6e-b739-cf485c23dd07";
 
-void BleManager::begin() {
+void BleManager::begin(int ledPatternCount) {
   BLEDevice::init("ESP32 Sneakers");
   pServer = BLEDevice::createServer();
   pServer->setCallbacks(this);
 
-  pService = pServer->createService(SERVICE_UUID);
-  initCharacteristics();
+  pService = pServer->createService(BLEUUID(SERVICE_UUID), 50);
+  initCharacteristics(ledPatternCount);
   pService->start();
 
   BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
@@ -61,13 +61,13 @@ BLECharacteristic* BleManager::createReadWriteCharacteristic(const char* uuid) {
 }
 
 
-void BleManager::initCharacteristics() {
+void BleManager::initCharacteristics(int ledPatternCount) {
   cBatteryVoltage = createNotifyCharacteristic(BATTERY_VOLTAGE_CHARACTERISTIC_UUID);
   cBatteryCurrent = createNotifyCharacteristic(BATTERY_CURRENT_CHARACTERISTIC_UUID);
   cBatteryCharge = createNotifyCharacteristic(BATTERY_CHARGE_CHARACTERISTIC_UUID);
 
   cLedPattern = createReadWriteCharacteristic(LED_PATTERN_CHARACTERISTIC_UUID);
-  setValidRangeDescriptor(cLedPattern, 1, 0, 3);
+  setValidRangeDescriptor(cLedPattern, 1, 0, ledPatternCount);
 
   cBrightness = createReadWriteCharacteristic(BRIGHTNESS_CHARACTERISTIC_UUID);
   setValidRangeDescriptor(cBrightness, 1, 0, 255);

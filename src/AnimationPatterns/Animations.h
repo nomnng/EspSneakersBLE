@@ -4,5 +4,18 @@
 
 using AnimationFn = void (*) (LedManager&);
 
-void rowAnimationFunction(LedManager& ledManager);
-void columnAnimationFunction(LedManager& ledManager);
+#define ANIMATION_LIST(X) \
+  X(rowAnimationFunction) \
+  X(columnAnimationFunction) \
+  X(rgbAnimationFunction)
+// new animations added here
+
+#define AS_DECLARATION(name) void name(LedManager& ledManager);
+ANIMATION_LIST(AS_DECLARATION)
+
+#define AS_ARRAY_ITEM(name) name,
+const AnimationFn animationFunctions[] = {
+  ANIMATION_LIST(AS_ARRAY_ITEM)
+};
+
+constexpr int animationCount = sizeof(animationFunctions) / sizeof(animationFunctions[0]);
