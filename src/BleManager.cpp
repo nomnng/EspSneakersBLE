@@ -38,6 +38,10 @@ void BleManager::setBrightnessCallbacks(BLECharacteristicCallbacks* callbacks) {
   cBrightness->setCallbacks(callbacks);
 }
 
+void BleManager::setLedPatternCallbacks(BLECharacteristicCallbacks* callbacks) {
+  cLedPattern->setCallbacks(callbacks);
+}
+
 bool BleManager::isConnected() {
   return connected;
 }
@@ -62,11 +66,11 @@ void BleManager::initCharacteristics() {
   cBatteryCurrent = createNotifyCharacteristic(BATTERY_CURRENT_CHARACTERISTIC_UUID);
   cBatteryCharge = createNotifyCharacteristic(BATTERY_CHARGE_CHARACTERISTIC_UUID);
 
+  cLedPattern = createReadWriteCharacteristic(LED_PATTERN_CHARACTERISTIC_UUID);
+  setValidRangeDescriptor(cLedPattern, 1, 0, 3);
+
   cBrightness = createReadWriteCharacteristic(BRIGHTNESS_CHARACTERISTIC_UUID);
   setValidRangeDescriptor(cBrightness, 1, 0, 255);
-
-  cLedPattern = createReadWriteCharacteristic(LED_PATTERN_CHARACTERISTIC_UUID);
-  setValidRangeDescriptor(cLedPattern, 1, 0, 255);
 }
 
 void BleManager::setValidRangeDescriptor(BLECharacteristic* characteristic, uint8_t size, uint32_t min, uint32_t max) {

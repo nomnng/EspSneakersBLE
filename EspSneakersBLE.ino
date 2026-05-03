@@ -1,7 +1,9 @@
 #include <Wire.h>
 #include <SparkFunBQ27441.h>
-#include "LedManager.h"
-#include "BleManager.h"
+#include "src/LedManager.h"
+#include "src/BleManager.h"
+
+#include "src/AnimationPatterns/Animations.h"
 
 // I2C BQ27441 pins
 #define SDA_PIN 8  
@@ -11,6 +13,7 @@ bool batteryConnected = false;
 
 LedManager ledManager;
 BleManager bleManager;
+AnimationFn animationFunction = rowAnimationFunction;
 
 class BrightnessCharacteristicCallBack: public BLECharacteristicCallbacks {
     void onWrite(BLECharacteristic *pCharacteristic) override {
@@ -21,6 +24,26 @@ class BrightnessCharacteristicCallBack: public BLECharacteristicCallbacks {
       uint8_t *pData = pCharacteristic->getData();
       uint8_t brightness = *pData;
       ledManager.setBrightness(brightness);
+    }
+};
+
+class LedPatternCharacteristicCallBack: public BLECharacteristicCallbacks {
+    void onWrite(BLECharacteristic *pCharacteristic) override {
+      if (pCharacteristic->getLength() != 1) {
+        return;
+      }
+
+      uint8_t *pData = pCharacteristic->getData();
+      uint8_t ledPattern = *pData;
+
+      switch (ledPattern) {
+        case 1:
+          animationFunction = rowAnimationFunction;
+          break;
+        case 2:
+          animationFunction = columnAnimationFunction;
+          break;
+      }
     }
 };
 
@@ -36,9 +59,11 @@ void setup() {
   }
   
   ledManager.begin();
+  animationFunction = rowAnimationFunction;
 
   bleManager.begin();
   bleManager.setBrightnessCallbacks(new BrightnessCharacteristicCallBack());
+  bleManager.setLedPatternCallbacks(new LedPatternCharacteristicCallBack());
 }
 
 unsigned long lastUpdateTime = 0;
@@ -57,4 +82,7 @@ void loop() {
       }
     }
   }
+
+  animationFunction(ledManager);
+  delay(50);
 }
