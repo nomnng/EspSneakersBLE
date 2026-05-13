@@ -13,7 +13,8 @@ bool batteryConnected = false;
 
 LedManager ledManager;
 BleManager bleManager;
-AnimationFn currentAnimation = animationFunctions[0];
+uint8_t currentAnimationIndex = 0;
+AnimationFn currentAnimation = animationFunctions[currentAnimationIndex];
 
 class BrightnessCharacteristicCallBack: public BLECharacteristicCallbacks {
     void onWrite(BLECharacteristic *pCharacteristic) override {
@@ -24,6 +25,11 @@ class BrightnessCharacteristicCallBack: public BLECharacteristicCallbacks {
       uint8_t *pData = pCharacteristic->getData();
       uint8_t brightness = *pData;
       ledManager.setBrightness(brightness);
+    }
+
+    void onRead(BLECharacteristic *pCharacteristic) override {
+      uint8_t currentBrightness = ledManager.getBrightness();      
+      pCharacteristic->setValue(&currentBrightness, 1);
     }
 };
 
@@ -37,8 +43,13 @@ class LedPatternCharacteristicCallBack: public BLECharacteristicCallbacks {
       uint8_t ledPattern = *pData;
 
       if (ledPattern < animationCount) {
-        currentAnimation = animationFunctions[ledPattern];
+        currentAnimationIndex = ledPattern;
+        currentAnimation = animationFunctions[currentAnimationIndex];
       }
+    }
+
+    void onRead(BLECharacteristic *pCharacteristic) override {
+      pCharacteristic->setValue(&currentAnimationIndex, 1);
     }
 };
 
